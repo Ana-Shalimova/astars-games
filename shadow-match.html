@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="i18n.js" defer></script>
+  <title>Shadow Match</title>
+  <link rel="icon" href="astars-logo.png" type="image/png" />
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --card: #fffcf7;
+      --ink: #3d3a34;
+      --muted: #7a7468;
+      --accent: #5a7d6a;
+      --accent-soft: #d5e4db;
+      --warm-soft: #f0e6d4;
+      --star: #d4a84b;
+      --brick-red: #c4786a;
+      --brick-blue: #6d8fb8;
+      --brick-yellow: #d4b56a;
+      --brick-green: #6a9a7c;
+      --brick-cream: #efe6d4;
+      --good: #5a7d6a;
+      --bad: #a66b5e;
+      --shadow: 0 14px 40px rgba(61, 58, 52, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at top left, #efe8d8 0%, transparent 50%),
+        radial-gradient(ellipse at bottom right, #dde8e2 0%, transparent 45%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: min(980px, 100%);
+      min-height: min(900px, calc(100vh - 32px));
+      background: linear-gradient(180deg, #fffef9 0%, var(--card) 40%, #faf6ee 100%);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      border: 4px solid #e4dccb;
+      padding: 36px 24px 22px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+      position: relative;
+    }
+    .app::before {
+      content: "";
+      position: absolute; top: -18px; left: 28px; right: 28px; height: 22px;
+      background: radial-gradient(circle, var(--brick-cream) 0 9px, transparent 10px) 0 0 / 36px 22px repeat-x;
+    }
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    h1 { margin: 6px 0 0; font-size: clamp(1.55rem, 4vw, 2.05rem); color: var(--accent); }
+    .sub { margin: 6px 0 0; color: var(--muted); }
+    .header-tools { display: flex; gap: 10px; align-items: center; }
+    .home-btn, .sound-btn {
+      border: none; border-radius: 14px; height: 52px; cursor: pointer;
+      background: linear-gradient(180deg, #efe8da, #e4dccb);
+      color: var(--ink); font: inherit; font-weight: 700; padding: 0 16px;
+      text-decoration: none; display: inline-grid; place-items: center;
+      box-shadow: 0 5px 0 #c9bfab;
+    }
+    .sound-btn { width: 52px; padding: 0; font-size: 1.3rem; }
+    .scoreboard {
+      background: var(--accent-soft); border-radius: 14px; padding: 8px 14px; text-align: center; min-width: 84px;
+    }
+    .scoreboard .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .scoreboard .value { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+
+    .progress { height: 10px; background: #efe8da; border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--brick-yellow), var(--accent)); transition: width 0.35s ease; }
+
+    .screen { display: none; }
+    .screen.active { display: grid; gap: 16px; justify-items: center; }
+    .rule-card {
+      background: #fff; border: 3px solid #e4dccb; border-radius: 22px;
+      padding: 26px 22px; text-align: center; max-width: 460px; width: 100%;
+      box-shadow: var(--shadow);
+    }
+    .intro-art {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .intro-art img {
+      height: 88px;
+      width: auto;
+      max-width: 90px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(61,58,52,0.14));
+    }
+    .intro-arrow {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .rule-caption { margin: 0; font-size: 1.12rem; line-height: 1.45; white-space: pre-line; }
+    .note {
+      font-size: 0.92rem; color: var(--muted);
+      background: #f7f1e6; border-radius: 12px; padding: 10px 12px; max-width: 520px;
+    }
+    .primary {
+      border: none; border-radius: 18px; min-height: 56px; padding: 0 26px;
+      font: inherit; font-size: 1.15rem; font-weight: 800; cursor: pointer;
+      background: linear-gradient(180deg, #6d917c, var(--accent));
+      color: #fff; box-shadow: 0 7px 0 #3f5c49;
+    }
+    .primary:active { transform: translateY(4px); box-shadow: 0 3px 0 #3f5c49; }
+    .primary:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+    .prompt-card, .choices {
+      width: 100%;
+    }
+    .prompt-card {
+      background: #fff;
+      border: 3px solid #e4dccb;
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .prompt-label {
+      font-weight: 800; color: var(--muted); font-size: 0.95rem; margin-bottom: 8px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .shadow-stage {
+      min-height: 220px;
+      background: linear-gradient(180deg, #f7f3ea, #efe8da);
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+    }
+    .shadow-stage img {
+      max-height: 200px;
+      max-width: min(220px, 55vw);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 14px rgba(61,58,52,0.16));
+      transition: transform 0.25s ease;
+    }
+    .shadow-stage img.pop { animation: pop 0.4s ease; }
+    @keyframes pop {
+      0% { transform: scale(0.9); }
+      60% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .choice {
+      border: 3px solid #e4dccb;
+      border-radius: 18px;
+      background: #fff;
+      padding: 10px 6px;
+      cursor: pointer;
+      min-height: 150px;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s, transform 0.15s, background 0.15s, opacity 0.15s;
+    }
+    .choice img {
+      max-height: 120px;
+      max-width: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .choice:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--star); }
+    .choice:disabled { cursor: default; }
+    .choice.correct {
+      border-color: var(--good);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(90,125,106,0.25);
+    }
+    .choice.wrong {
+      border-color: var(--bad);
+      background: #f7e8e4;
+      opacity: 0.45;
+      transform: none;
+    }
+    .feedback {
+      min-height: 1.5em;
+      font-weight: 800;
+      text-align: center;
+      color: var(--muted);
+    }
+    .feedback.good { color: var(--good); }
+    .feedback.bad { color: var(--bad); }
+
+    .stars { font-size: 1.8rem; letter-spacing: 4px; }
+    h2 { margin: 0; color: var(--accent); text-align: center; }
+
+    @media (max-width: 700px) {
+      .choices { grid-template-columns: repeat(2, 1fr); }
+      .choice { min-height: 130px; }
+      .choice img { max-height: 100px; }
+      .shadow-stage { min-height: 180px; }
+      .shadow-stage img { max-height: 160px; }
+    }
+  </style>
+</head>
+<body data-i18n-title="game.shadow.title">
+  <div class="app">
+    <header>
+      <div>
+        <h1 data-i18n="game.shadow.title">Shadow Match</h1>
+        <p class="sub" data-i18n="shadow.sub">Find the colorful robot that matches the shadow</p>
+      </div>
+      <div class="header-tools">
+        <a class="home-btn" href="index.html" data-i18n="common.home">Home</a>
+        <button class="sound-btn" id="soundBtn" type="button" aria-label="Mute sound">🔊</button>
+        <div class="scoreboard">
+          <div class="label" data-i18n="shadow.round">Round</div>
+          <div class="value"><span id="roundNum">1</span> / 6</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="progress" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+    <section id="startScreen" class="screen active">
+      <div class="rule-card">
+        <div class="intro-art" aria-hidden="true">
+          <img class="intro-shadow" src="robots-shadow/parts/shadow-1.png" alt="" />
+          <span class="intro-arrow">→</span>
+          <img class="intro-color" src="robots-shadow/parts/color-1.png" alt="" />
+        </div>
+        <p class="rule-caption" data-i18n="shadow.rule">Look at the shadow.
+Tap the robot that matches!</p>
+      </div>
+      <button class="primary" id="startBtn" type="button" data-i18n="common.go">Go!</button>
+    </section>
+
+    <section id="gameScreen" class="screen">
+      <div class="prompt-card">
+        <div class="prompt-label" data-i18n="shadow.prompt">Which robot is this?</div>
+        <div class="shadow-stage">
+          <img id="shadowImg" alt="Robot shadow" />
+        </div>
+      </div>
+      <div class="choices" id="choices" role="group" aria-label="Choose a robot"></div>
+      <div class="feedback" id="feedback"></div>
+    </section>
+
+    <section id="endScreen" class="screen">
+      <h2 data-i18n="shadow.done">Nice matching!</h2>
+      <div class="stars" id="endStars" aria-hidden="true">★★★★★★</div>
+      <p class="feedback" id="endMsg"></p>
+      <button class="primary" id="againBtn" type="button" data-i18n="shadow.again">Play again</button>
+    </section>
+  </div>
+
+  <script>
+    const PAIR_COUNT = 6;
+    const PART = "robots-shadow/parts/";
+
+    const state = {
+      order: [],
+      round: 0,
+      firstTryScore: 0,
+      triedThisRound: false,
+      locked: false,
+      soundOn: true,
+    };
+
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const endScreen = document.getElementById("endScreen");
+    const shadowImg = document.getElementById("shadowImg");
+    const choicesEl = document.getElementById("choices");
+    const feedback = document.getElementById("feedback");
+    const roundNum = document.getElementById("roundNum");
+    const progressBar = document.getElementById("progressBar");
+    const endStars = document.getElementById("endStars");
+    const endMsg = document.getElementById("endMsg");
+    const soundBtn = document.getElementById("soundBtn");
+
+    function tt(key, vars) {
+      return window.AstarsI18n ? AstarsI18n.t(key, vars) : key;
+    }
+
+    let audioCtx = null;
+    function beep(freq, dur, type = "sine", gain = 0.045) {
+      if (!state.soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.value = gain;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start();
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function show(screen) {
+      [startScreen, gameScreen, endScreen].forEach((el) => el.classList.remove("active"));
+      screen.classList.add("active");
+    }
+
+    function colorSrc(n) { return PART + "color-" + n + ".png"; }
+    function shadowSrc(n) { return PART + "shadow-" + n + ".png"; }
+
+    function startGame() {
+      state.order = shuffle([...Array(PAIR_COUNT)].map((_, i) => i + 1));
+      state.round = 0;
+      state.firstTryScore = 0;
+      state.locked = false;
+      show(gameScreen);
+      nextRound();
+    }
+
+    function nextRound() {
+      state.locked = false;
+      state.triedThisRound = false;
+      feedback.textContent = tt("shadow.tap");
+      feedback.className = "feedback";
+      roundNum.textContent = String(state.round + 1);
+      progressBar.style.width = ((state.round / PAIR_COUNT) * 100) + "%";
+
+      const answer = state.order[state.round];
+      shadowImg.src = shadowSrc(answer);
+      shadowImg.classList.remove("pop");
+      void shadowImg.offsetWidth;
+      shadowImg.classList.add("pop");
+
+      // All 6 robots every round — harder than 3
+      const options = shuffle([...Array(PAIR_COUNT)].map((_, i) => i + 1));
+
+      choicesEl.innerHTML = "";
+      options.forEach((n) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice";
+        btn.dataset.n = String(n);
+        btn.setAttribute("aria-label", "Robot " + n);
+        btn.innerHTML = `<img src="${colorSrc(n)}" alt="Robot ${n}" />`;
+        btn.addEventListener("click", () => pick(n, answer, btn));
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    function pick(chosen, answer, btn) {
+      if (state.locked || btn.classList.contains("wrong")) return;
+
+      if (chosen === answer) {
+        state.locked = true;
+        if (!state.triedThisRound) state.firstTryScore += 1;
+        btn.classList.add("correct");
+        [...choicesEl.querySelectorAll(".choice")].forEach((b) => { b.disabled = true; });
+        feedback.textContent = state.triedThisRound ? tt("shadow.gotIt") : tt("shadow.firstTry");
+        feedback.className = "feedback good";
+        beep(523, 0.09); setTimeout(() => beep(659, 0.11), 80);
+        setTimeout(() => {
+          state.round += 1;
+          if (state.round >= PAIR_COUNT) finish();
+          else nextRound();
+        }, 900);
+        return;
+      }
+
+      // Wrong: mark this one out, keep choosing
+      state.triedThisRound = true;
+      btn.classList.add("wrong");
+      btn.disabled = true;
+      feedback.textContent = tt("shadow.tryAgain");
+      feedback.className = "feedback bad";
+      beep(180, 0.1, "square", 0.03);
+    }
+
+    function finish() {
+      progressBar.style.width = "100%";
+      show(endScreen);
+      endStars.textContent = "★".repeat(state.firstTryScore) + "☆".repeat(PAIR_COUNT - state.firstTryScore);
+      endMsg.textContent = tt("shadow.score", { n: state.firstTryScore, total: PAIR_COUNT });
+      beep(523, 0.1); setTimeout(() => beep(659, 0.12), 100); setTimeout(() => beep(784, 0.16), 220);
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      beep(400, 0.07);
+      startGame();
+    });
+    document.getElementById("againBtn").addEventListener("click", () => {
+      beep(400, 0.07);
+      show(startScreen);
+      progressBar.style.width = "0%";
+      roundNum.textContent = "1";
+    });
+    soundBtn.addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      soundBtn.textContent = state.soundOn ? "🔊" : "🔇";
+    });
+
+    for (let n = 1; n <= PAIR_COUNT; n++) {
+      new Image().src = colorSrc(n);
+      new Image().src = shadowSrc(n);
+    }
+  </script>
+</body>
+</html>
