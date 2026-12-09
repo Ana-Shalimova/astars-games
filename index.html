@@ -210,11 +210,40 @@
       padding: 24px calc(var(--frame) + 20px) calc(var(--frame) + 12px);
     }
 
+    .shelves {
+      display: grid;
+      gap: 28px;
+      animation: rise 0.8s ease 0.08s both;
+    }
+
+    .shelf {
+      display: grid;
+      gap: 12px;
+    }
+
+    .shelf-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .shelf-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(61, 58, 52, 0.12);
+    }
+
     .games {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 16px;
-      animation: rise 0.8s ease 0.08s both;
     }
 
     .game {
@@ -358,88 +387,105 @@
   </header>
 
   <main class="shell">
-    <section class="games" aria-label="Games">
-      <a class="game" href="maths-game.html">
-        <span class="game-icon" aria-hidden="true">⭐</span>
-        <div class="game-body">
-          <span class="game-kicker" data-i18n="game.maths.kicker">Numbers</span>
-          <h2 data-i18n="game.maths.title">Maths Stars</h2>
-          <p data-i18n="game.maths.desc">Add and subtract with numbers 1–10 — tap or type the answer.</p>
+    <div class="shelves" aria-label="Games">
+      <section class="shelf" aria-labelledby="shelf-numbers">
+        <h2 class="shelf-title" id="shelf-numbers" data-i18n="shelf.numbers">Numbers</h2>
+        <div class="games">
+          <a class="game" href="maths-game.html">
+            <span class="game-icon" aria-hidden="true">⭐</span>
+            <div class="game-body">
+              <span class="game-kicker" data-i18n="game.maths.kicker">Numbers</span>
+              <h2 data-i18n="game.maths.title">Maths Stars</h2>
+              <p data-i18n="game.maths.desc">Add and subtract with numbers 1–10 — tap or type the answer.</p>
+            </div>
+          </a>
+          <a class="game" href="more-or-less-stars.html">
+            <span class="game-icon" aria-hidden="true">🔢</span>
+            <div class="game-body">
+              <span class="game-kicker" data-i18n="game.more.kicker">Compare</span>
+              <h2 data-i18n="game.more.title">More or Less</h2>
+              <p data-i18n="game.more.desc">Spot which side has more — or less.</p>
+            </div>
+          </a>
+          <a class="game" href="balance-stars.html">
+            <span class="game-icon" aria-hidden="true">⚖️</span>
+            <div class="game-body">
+              <span class="game-kicker" data-i18n="game.balance.kicker">Balance</span>
+              <h2 data-i18n="game.balance.title">Balance Stars</h2>
+              <p data-i18n="game.balance.desc">Stack the tray so both sides match.</p>
+            </div>
+          </a>
+          <a class="game" href="find-the-number.html">
+            <span class="game-icon" aria-hidden="true">🎯</span>
+            <div class="game-body">
+              <span class="game-kicker" data-i18n="game.find.kicker">Catch</span>
+              <h2 data-i18n="game.find.title">Find the Number</h2>
+              <p data-i18n="game.find.desc">Catch the right number before time runs out.</p>
+            </div>
+          </a>
         </div>
-      </a>
-      <a class="game" href="more-or-less-stars.html">
-        <span class="game-icon" aria-hidden="true">🔢</span>
-        <div class="game-body">
-          <span class="game-kicker" data-i18n="game.more.kicker">Compare</span>
-          <h2 data-i18n="game.more.title">More or Less</h2>
-          <p data-i18n="game.more.desc">Spot which side has more — or less.</p>
+      </section>
+
+      <section class="shelf" aria-labelledby="shelf-think">
+        <h2 class="shelf-title" id="shelf-think" data-i18n="shelf.think">Think & match</h2>
+        <div class="games">
+          <a class="game" href="shadow-match.html">
+            <span class="game-icon" aria-hidden="true">🌑</span>
+            <div class="game-body">
+              <span class="game-kicker" data-i18n="game.shadow.kicker">Logic</span>
+              <h2 data-i18n="game.shadow.title">Shadow Match</h2>
+              <p data-i18n="game.shadow.desc">Match each robot to its shadow.</p>
+            </div>
+          </a>
+          <a class="game" href="pexeso.html">
+            <span class="game-icon" aria-hidden="true">😀</span>
+            <div class="game-body">
+              <span class="game-kicker" data-i18n="game.pexeso.kicker">Memory</span>
+              <h2 data-i18n="game.pexeso.title">Pexeso</h2>
+              <p data-i18n="game.pexeso.desc">Find matching faces — 5 pairs, then 8.</p>
+            </div>
+          </a>
+          <a class="game" href="photo-puzzle.html">
+            <span class="game-icon" aria-hidden="true">🧩</span>
+            <div class="game-body">
+              <span class="game-kicker" data-i18n="game.photo.kicker">Puzzle</span>
+              <h2 data-i18n="game.photo.title">Photo Puzzle</h2>
+              <p data-i18n="game.photo.desc">Turn a photo into a sliding puzzle.</p>
+            </div>
+          </a>
+          <a class="game" href="star-tac-toe.html">
+            <span class="game-icon" aria-hidden="true">★</span>
+            <div class="game-body">
+              <span class="game-kicker" data-i18n="game.ttt.kicker">Logic</span>
+              <h2 data-i18n="game.ttt.title">Star Tac Toe</h2>
+              <p data-i18n="game.ttt.desc">Three stars in a row — 2 players or vs computer.</p>
+            </div>
+          </a>
         </div>
-      </a>
-      <a class="game" href="balance-stars.html">
-        <span class="game-icon" aria-hidden="true">⚖️</span>
-        <div class="game-body">
-          <span class="game-kicker" data-i18n="game.balance.kicker">Balance</span>
-          <h2 data-i18n="game.balance.title">Balance Stars</h2>
-          <p data-i18n="game.balance.desc">Stack the tray so both sides match.</p>
+      </section>
+
+      <section class="shelf" aria-labelledby="shelf-play">
+        <h2 class="shelf-title" id="shelf-play" data-i18n="shelf.play">Play & create</h2>
+        <div class="games">
+          <a class="game" href="spin-a-robot.html">
+            <span class="game-icon" aria-hidden="true">🤖</span>
+            <div class="game-body">
+              <span class="game-kicker" data-i18n="game.robot.kicker">Create</span>
+              <h2 data-i18n="game.robot.title">Build a Robot</h2>
+              <p data-i18n="game.robot.desc">Mix cute parts, press, and watch your robot dance.</p>
+            </div>
+          </a>
+          <a class="game" href="fuel-run.html">
+            <span class="game-icon" aria-hidden="true">🏎️</span>
+            <div class="game-body">
+              <span class="game-kicker" data-i18n="game.fuel.kicker">Drive</span>
+              <h2 data-i18n="game.fuel.title">Fuel Run</h2>
+              <p data-i18n="game.fuel.desc">Catch matching petrol cans and keep the car going.</p>
+            </div>
+          </a>
         </div>
-      </a>
-      <a class="game" href="spin-a-robot.html">
-        <span class="game-icon" aria-hidden="true">🤖</span>
-        <div class="game-body">
-          <span class="game-kicker" data-i18n="game.robot.kicker">Create</span>
-          <h2 data-i18n="game.robot.title">Build a Robot</h2>
-          <p data-i18n="game.robot.desc">Mix parts, press, and watch your robot dance.</p>
-        </div>
-      </a>
-      <a class="game" href="star-tac-toe.html">
-        <span class="game-icon" aria-hidden="true">★</span>
-        <div class="game-body">
-          <span class="game-kicker" data-i18n="game.ttt.kicker">Logic</span>
-          <h2 data-i18n="game.ttt.title">Star Tac Toe</h2>
-          <p data-i18n="game.ttt.desc">Three stars in a row — 2 players or vs computer.</p>
-        </div>
-      </a>
-      <a class="game" href="pexeso.html">
-        <span class="game-icon" aria-hidden="true">😀</span>
-        <div class="game-body">
-          <span class="game-kicker" data-i18n="game.pexeso.kicker">Memory</span>
-          <h2 data-i18n="game.pexeso.title">Pexeso</h2>
-          <p data-i18n="game.pexeso.desc">Find matching faces — 5 pairs, then 8.</p>
-        </div>
-      </a>
-      <a class="game" href="photo-puzzle.html">
-        <span class="game-icon" aria-hidden="true">🧩</span>
-        <div class="game-body">
-          <span class="game-kicker" data-i18n="game.photo.kicker">Puzzle</span>
-          <h2 data-i18n="game.photo.title">Photo Puzzle</h2>
-          <p data-i18n="game.photo.desc">Turn a photo into a sliding puzzle.</p>
-        </div>
-      </a>
-      <a class="game" href="find-the-number.html">
-        <span class="game-icon" aria-hidden="true">🎯</span>
-        <div class="game-body">
-          <span class="game-kicker" data-i18n="game.find.kicker">Catch</span>
-          <h2 data-i18n="game.find.title">Find the Number</h2>
-          <p data-i18n="game.find.desc">Catch the right number before time runs out.</p>
-        </div>
-      </a>
-      <a class="game" href="fuel-run.html">
-        <span class="game-icon" aria-hidden="true">🏎️</span>
-        <div class="game-body">
-          <span class="game-kicker" data-i18n="game.fuel.kicker">Drive</span>
-          <h2 data-i18n="game.fuel.title">Fuel Run</h2>
-          <p data-i18n="game.fuel.desc">Catch matching petrol cans and keep the car going.</p>
-        </div>
-      </a>
-      <a class="game" href="shadow-match.html">
-        <span class="game-icon" aria-hidden="true">🌑</span>
-        <div class="game-body">
-          <span class="game-kicker" data-i18n="game.shadow.kicker">Logic</span>
-          <h2 data-i18n="game.shadow.title">Shadow Match</h2>
-          <p data-i18n="game.shadow.desc">Match each robot to its shadow.</p>
-        </div>
-      </a>
-    </section>
+      </section>
+    </div>
 
     <section class="bottom" aria-label="Feedback">
       <div class="bottom-block">
