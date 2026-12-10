@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="i18n.js" defer></script>
+  <title>Sort Boxes</title>
+  <link rel="icon" href="astars-logo.png" type="image/png" />
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --card: #fffcf7;
+      --ink: #3d3a34;
+      --muted: #7a7468;
+      --accent: #5a7d6a;
+      --accent-soft: #d5e4db;
+      --star: #d4a84b;
+      --good: #5a7d6a;
+      --bad: #a66b5e;
+      --brick-cream: #efe6d4;
+      --shadow: 0 14px 40px rgba(61, 58, 52, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at top left, #efe8d8 0%, transparent 50%),
+        radial-gradient(ellipse at bottom right, #dde8e2 0%, transparent 45%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: min(980px, 100%);
+      min-height: min(920px, calc(100vh - 32px));
+      background: linear-gradient(180deg, #fffef9 0%, var(--card) 40%, #faf6ee 100%);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      border: 4px solid #e4dccb;
+      padding: 32px 22px 20px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+      position: relative;
+    }
+    .app::before {
+      content: "";
+      position: absolute; top: -18px; left: 28px; right: 28px; height: 22px;
+      background: radial-gradient(circle, var(--brick-cream) 0 9px, transparent 10px) 0 0 / 36px 22px repeat-x;
+    }
+    header { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+    h1 { margin: 6px 0 0; font-size: clamp(1.5rem, 4vw, 2rem); color: var(--accent); }
+    .sub { margin: 6px 0 0; color: var(--muted); }
+    .header-tools { display: flex; gap: 10px; align-items: center; }
+    .home-btn, .sound-btn {
+      border: none; border-radius: 14px; height: 52px; padding: 0 16px;
+      background: linear-gradient(180deg, #efe8da, #e4dccb);
+      color: var(--ink); font: inherit; font-weight: 700;
+      text-decoration: none; display: inline-grid; place-items: center;
+      box-shadow: 0 5px 0 #c9bfab; cursor: pointer;
+    }
+    .sound-btn { width: 52px; padding: 0; font-size: 1.3rem; }
+    .scoreboard {
+      background: var(--accent-soft); border-radius: 14px; padding: 8px 14px; text-align: center; min-width: 88px;
+    }
+    .scoreboard .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .scoreboard .value { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+
+    .progress { height: 10px; background: #efe8da; border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--star), var(--accent)); transition: width 0.35s ease; }
+
+    .screen { display: none; }
+    .screen.active { display: grid; gap: 16px; justify-items: center; }
+    .brick-rail { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: -6px 0 2px; }
+    .mini-brick {
+      height: 18px; border-radius: 5px; position: relative;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -2px 0 rgba(0,0,0,0.08);
+    }
+    .mini-brick::before {
+      content: "";
+      position: absolute; top: -5px; left: 50%; transform: translateX(-50%);
+      width: 8px; height: 8px; border-radius: 50%; background: inherit; filter: brightness(1.08);
+    }
+    .mini-brick.w2 { width: 34px; } .mini-brick.w3 { width: 48px; } .mini-brick.w4 { width: 62px; }
+    .mini-brick.red { background: #c4786a; }
+    .mini-brick.blue { background: #6d8fb8; }
+    .mini-brick.yellow { background: #d4b56a; }
+    .mini-brick.green { background: #6a9a7c; }
+    .mini-brick.purple { background: #b59bc4; }
+    .mini-brick.orange { background: #d4a07a; }
+
+    .rule-card {
+      background: #fff; border: 3px solid #e4dccb; border-radius: 22px;
+      padding: 26px 22px; text-align: center; max-width: 460px; width: 100%;
+      box-shadow: var(--shadow);
+    }
+    .intro-art {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .intro-art img {
+      height: 78px;
+      width: auto;
+      max-width: 110px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(61,58,52,0.14));
+    }
+    .intro-arrow {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .rule-caption { margin: 0; font-size: 1.12rem; line-height: 1.45; white-space: pre-line; }
+    .primary {
+      border: none; border-radius: 18px; min-height: 56px; padding: 0 26px;
+      font: inherit; font-size: 1.15rem; font-weight: 800; cursor: pointer;
+      background: linear-gradient(180deg, #6d917c, var(--accent));
+      color: #fff; box-shadow: 0 7px 0 #3f5c49;
+    }
+    .primary:active { transform: translateY(4px); box-shadow: 0 3px 0 #3f5c49; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+    .play-wrap { width: 100%; display: grid; gap: 14px; }
+    .boxes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .box {
+      border: 3px dashed #ddd4c2;
+      border-radius: 20px;
+      background: #f7f3ea;
+      padding: 10px 8px 12px;
+      min-height: 170px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+    }
+    .box:hover, .box.drop-hover { border-color: var(--star); background: #fff8e8; }
+    .box.target {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(90,125,106,0.2);
+    }
+    .box.wrong {
+      animation: shake 0.4s ease;
+      border-color: var(--bad);
+      background: #f7e8e4;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .box img.box-art {
+      width: 100%;
+      max-height: 110px;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+    }
+    .box-slot {
+      min-height: 56px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+      align-items: center;
+    }
+    .box-slot .placed {
+      width: 56px;
+      height: 44px;
+      object-fit: contain;
+    }
+    .tray-label {
+      text-align: center;
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: stretch;
+      min-height: 128px;
+      padding: 12px;
+      background: #fff;
+      border: 3px solid #e4dccb;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card {
+      width: min(150px, 30vw);
+      height: 112px;
+      border: 3px solid #e4dccb;
+      border-radius: 16px;
+      background: #fffcf7;
+      padding: 6px;
+      cursor: grab;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px rgba(61,58,52,0.1);
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      touch-action: none;
+      user-select: none;
+      font: inherit;
+      overflow: hidden;
+    }
+    .card img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      object-position: center;
+      pointer-events: none;
+    }
+    .card:hover { transform: translateY(-2px); }
+    .card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(90,125,106,0.25);
+      transform: translateY(-3px) scale(1.03);
+    }
+    .card.dragging { opacity: 0.55; cursor: grabbing; }
+    .feedback {
+      min-height: 1.4em;
+      text-align: center;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .feedback.good { color: var(--good); }
+    .feedback.bad { color: var(--bad); }
+    h2 { margin: 0; color: var(--accent); text-align: center; }
+    .stars { font-size: 1.8rem; letter-spacing: 3px; text-align: center; }
+
+    @media (max-width: 640px) {
+      .boxes { grid-template-columns: 1fr; }
+      .box {
+        min-height: 120px;
+        grid-template-columns: 100px 1fr;
+        grid-template-rows: 1fr;
+        align-items: center;
+      }
+      .box img.box-art { max-height: 90px; }
+      .card { width: min(112px, 30vw); height: 96px; }
+    }
+  </style>
+</head>
+<body data-i18n-title="game.sort.title">
+  <div class="app">
+    <div class="brick-rail" aria-hidden="true">
+      <span class="mini-brick w3 red"></span>
+      <span class="mini-brick w2 blue"></span>
+      <span class="mini-brick w4 yellow"></span>
+      <span class="mini-brick w2 green"></span>
+      <span class="mini-brick w3 purple"></span>
+      <span class="mini-brick w2 orange"></span>
+    </div>
+    <header>
+      <div>
+        <h1 data-i18n="game.sort.title">Sort Boxes</h1>
+        <p class="sub" data-i18n="sort.sub">Count the pictures · put each card in the right box</p>
+      </div>
+      <div class="header-tools">
+        <a class="home-btn" href="index.html" data-i18n="common.home">Home</a>
+        <button class="sound-btn" id="soundBtn" type="button" aria-label="Mute sound">🔊</button>
+        <div class="scoreboard">
+          <div class="label" data-i18n="sort.sorted">Sorted</div>
+          <div class="value"><span id="sortedNum">0</span> / 9</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="progress" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+    <section id="startScreen" class="screen active">
+      <div class="rule-card">
+        <div class="intro-art" aria-hidden="true">
+          <img src="sort-boxes/card-2-robots.png" alt="" />
+          <span class="intro-arrow">→</span>
+          <img src="sort-boxes/box-2.png" alt="" />
+        </div>
+        <p class="rule-caption" data-i18n="sort.rule">Count what’s on the card.
+Put it in the box with the same number.</p>
+      </div>
+      <button class="primary" id="startBtn" type="button" data-i18n="common.go">Go!</button>
+    </section>
+
+    <section id="gameScreen" class="screen">
+      <div class="play-wrap">
+        <div class="boxes" id="boxes"></div>
+        <div class="tray-label" id="trayLabel">Cards to sort</div>
+        <div class="tray" id="tray"></div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+    </section>
+
+    <section id="endScreen" class="screen">
+      <h2 data-i18n="sort.done">All sorted!</h2>
+      <div class="stars" aria-hidden="true">★★★★★★★★★</div>
+      <p class="feedback good" data-i18n="sort.doneMsg">You matched every card to its box</p>
+      <div class="actions">
+        <button class="primary" id="againBtn" type="button" data-i18n="sort.again">Play again</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PART = "sort-boxes/";
+    const WAVES = [
+      {
+        boxes: [1, 2, 3],
+        cards: [
+          { count: 1, file: "card-1-car.png", label: "1 car" },
+          { count: 2, file: "card-2-robots.png", label: "2 robots" },
+          { count: 3, file: "card-3-planes.png", label: "3 planes" },
+        ],
+      },
+      {
+        boxes: [4, 5, 6],
+        cards: [
+          { count: 4, file: "card-4-emojis.png", label: "4 emojis" },
+          { count: 5, file: "card-5-blobs.png", label: "5 blobs" },
+          { count: 6, file: "card-6-stars.png", label: "6 stars" },
+        ],
+      },
+      {
+        boxes: [7, 8, 9],
+        cards: [
+          { count: 7, file: "card-7-dogs.png", label: "7 dogs" },
+          { count: 8, file: "card-8-cats.png", label: "8 cats" },
+          { count: 9, file: "card-9-parrots.png", label: "9 parrots" },
+        ],
+      },
+    ];
+    const TOTAL = 9;
+
+    const state = {
+      wave: 0,
+      sortedTotal: 0,
+      selectedId: null,
+      placed: {},
+      trayOrder: [],
+      cards: [],
+      boxes: [],
+      soundOn: true,
+      advancing: false,
+    };
+
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const endScreen = document.getElementById("endScreen");
+    const boxesEl = document.getElementById("boxes");
+    const trayEl = document.getElementById("tray");
+    const feedback = document.getElementById("feedback");
+    const sortedNum = document.getElementById("sortedNum");
+    const progressBar = document.getElementById("progressBar");
+    const soundBtn = document.getElementById("soundBtn");
+
+    function tt(key, vars) {
+      return window.AstarsI18n ? AstarsI18n.t(key, vars) : key;
+    }
+
+    let audioCtx = null;
+    function beep(freq, dur, type = "sine", gain = 0.04) {
+      if (!state.soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq; g.gain.value = gain;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start();
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function show(screen) {
+      [startScreen, gameScreen, endScreen].forEach((el) => el.classList.remove("active"));
+      screen.classList.add("active");
+    }
+
+    function updateProgress() {
+      sortedNum.textContent = String(state.sortedTotal);
+      progressBar.style.width = ((state.sortedTotal / TOTAL) * 100) + "%";
+    }
+
+    function remaining() {
+      return state.cards.filter((c) => !state.placed[c.id]);
+    }
+
+    function loadWave(waveIndex) {
+      state.wave = waveIndex;
+      state.advancing = false;
+      const cfg = WAVES[waveIndex];
+      state.cards = cfg.cards.map((c) => ({
+        id: "c" + c.count,
+        count: c.count,
+        src: PART + c.file,
+        label: c.label,
+      }));
+      state.boxes = cfg.boxes.slice();
+      state.selectedId = null;
+      state.placed = {};
+      state.trayOrder = shuffle(state.cards.map((c) => c.id));
+      feedback.textContent = tt("sort.tap");
+      feedback.className = "feedback";
+      renderBoxes();
+      renderTray();
+    }
+
+    function startGame() {
+      state.sortedTotal = 0;
+      updateProgress();
+      show(gameScreen);
+      loadWave(0);
+    }
+
+    function renderBoxes() {
+      boxesEl.innerHTML = "";
+      state.boxes.forEach((n) => {
+        const el = document.createElement("div");
+        el.className = "box";
+        el.dataset.n = String(n);
+        el.innerHTML = `
+          <img class="box-art" src="${PART}box-${n}.png" alt="Box ${n}" />
+          <div class="box-slot" data-slot="${n}"></div>
+        `;
+        el.addEventListener("click", () => tryPlace(n));
+        el.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          el.classList.add("drop-hover");
+        });
+        el.addEventListener("dragleave", () => el.classList.remove("drop-hover"));
+        el.addEventListener("drop", (e) => {
+          e.preventDefault();
+          el.classList.remove("drop-hover");
+          const id = e.dataTransfer.getData("text/card-id") || state.selectedId;
+          if (id) {
+            state.selectedId = id;
+            tryPlace(n);
+          }
+        });
+        boxesEl.appendChild(el);
+
+        const slot = el.querySelector(".box-slot");
+        state.cards.forEach((c) => {
+          if (state.placed[c.id] === n) {
+            const img = document.createElement("img");
+            img.className = "placed";
+            img.src = c.src;
+            img.alt = c.label;
+            slot.appendChild(img);
+          }
+        });
+      });
+    }
+
+    function renderTray() {
+      trayEl.innerHTML = "";
+      const left = remaining().sort(
+        (a, b) => state.trayOrder.indexOf(a.id) - state.trayOrder.indexOf(b.id)
+      );
+
+      left.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "card" + (state.selectedId === c.id ? " selected" : "");
+        btn.draggable = true;
+        btn.dataset.id = c.id;
+        btn.setAttribute("aria-label", c.label);
+        btn.innerHTML = `<img src="${c.src}" alt="${c.label}" />`;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.selectedId = c.id;
+          highlightSelection();
+          feedback.textContent = tt("sort.nowBox");
+          feedback.className = "feedback";
+          beep(320, 0.05);
+        });
+        btn.addEventListener("dragstart", (e) => {
+          state.selectedId = c.id;
+          btn.classList.add("dragging");
+          e.dataTransfer.setData("text/card-id", c.id);
+          e.dataTransfer.effectAllowed = "move";
+          highlightSelection();
+        });
+        btn.addEventListener("dragend", () => btn.classList.remove("dragging"));
+        trayEl.appendChild(btn);
+      });
+
+      document.getElementById("trayLabel").textContent =
+        left.length ? tt("sort.tray") : "";
+    }
+
+    function highlightSelection() {
+      trayEl.querySelectorAll(".card").forEach((el) => {
+        el.classList.toggle("selected", el.dataset.id === state.selectedId);
+      });
+      boxesEl.querySelectorAll(".box").forEach((el) => {
+        el.classList.toggle("target", !!state.selectedId);
+      });
+    }
+
+    function tryPlace(boxN) {
+      if (state.advancing) return;
+      const id = state.selectedId;
+      if (!id || state.placed[id]) return;
+      const card = state.cards.find((c) => c.id === id);
+      if (!card) return;
+      const boxEl = boxesEl.querySelector(`.box[data-n="${boxN}"]`);
+
+      if (card.count === boxN) {
+        state.placed[id] = boxN;
+        state.selectedId = null;
+        state.sortedTotal += 1;
+        updateProgress();
+        feedback.textContent = tt("sort.yes");
+        feedback.className = "feedback good";
+        beep(523, 0.08); setTimeout(() => beep(659, 0.1), 70);
+        renderBoxes();
+        renderTray();
+        if (remaining().length === 0) {
+          setTimeout(onWaveComplete, 500);
+        }
+      } else {
+        feedback.textContent = tt("sort.tryAgain");
+        feedback.className = "feedback bad";
+        beep(180, 0.1, "square", 0.03);
+        if (boxEl) {
+          boxEl.classList.add("wrong");
+          setTimeout(() => boxEl.classList.remove("wrong"), 400);
+        }
+        highlightSelection();
+      }
+    }
+
+    function onWaveComplete() {
+      if (state.wave >= WAVES.length - 1) {
+        progressBar.style.width = "100%";
+        show(endScreen);
+        beep(523, 0.1); setTimeout(() => beep(659, 0.12), 100); setTimeout(() => beep(784, 0.16), 220);
+        return;
+      }
+      state.advancing = true;
+      feedback.textContent = tt("sort.keepGoing");
+      feedback.className = "feedback good";
+      setTimeout(() => {
+        loadWave(state.wave + 1);
+      }, 700);
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      beep(400, 0.07);
+      startGame();
+    });
+    document.getElementById("againBtn").addEventListener("click", () => {
+      beep(400, 0.07);
+      progressBar.style.width = "0%";
+      show(startScreen);
+      sortedNum.textContent = "0";
+    });
+    soundBtn.addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      soundBtn.textContent = state.soundOn ? "🔊" : "🔇";
+    });
+
+    for (let n = 1; n <= 9; n++) {
+      new Image().src = PART + "box-" + n + ".png";
+    }
+    WAVES.forEach((wave) => {
+      wave.cards.forEach((c) => { new Image().src = PART + c.file; });
+    });
+  </script>
+</body>
+</html>
