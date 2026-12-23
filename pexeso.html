@@ -6,6 +6,7 @@
   <script src="i18n.js" defer></script>
   <title>Pexeso</title>
   <style>
+    html { overflow-x: hidden; max-width: 100%; }
     :root {
       --bg: #f3efe6;
       --card: #fffcf7;
@@ -40,6 +41,7 @@
       justify-content: center;
       padding: 16px;
       overflow-x: hidden;
+      max-width: 100%;
     }
 
     .playfield { position: relative; width: min(1100px, 100%); z-index: 1; }
@@ -72,6 +74,8 @@
     }
 
     .app {
+      max-width: 100%;
+      overflow-x: clip;
       width: 100%;
       min-height: min(920px, calc(100vh - 32px));
       background: linear-gradient(180deg, #fffef9 0%, var(--card) 40%, #faf6ee 100%);
@@ -339,13 +343,37 @@
     }
 
     @media (max-width: 700px) {
+      /* phone: keep card + chrome inside the screen */
+      body { padding: 10px; }
+      .playfield { width: 100%; max-width: 100%; }
+      .app {
+        padding: 28px 12px 16px;
+        min-height: auto;
+        overflow-x: clip;
+        max-width: 100%;
+        border-width: 3px;
+      }
+      .app::before { left: 12px; right: 12px; }
+      .brick-rail { gap: 5px; max-width: 100%; }
+      .mini-brick { height: 14px; }
+      .mini-brick.w2 { width: 26px; }
+      .mini-brick.w3 { width: 36px; }
+      .mini-brick.w4 { width: 46px; }
+      header { gap: 10px; }
+      .header-tools { gap: 8px; max-width: 100%; flex-wrap: wrap; }
+      .home-btn, .sound-btn { height: 46px; }
+      .sound-btn { width: 46px; font-size: 1.25rem; }
+      .home-btn { padding: 0 10px; font-size: 0.85rem; }
+      .scoreboard {
+        min-width: 0 !important;
+        padding: 10px 12px 8px !important;
+      }
+      .scoreboard .value { font-size: 1.35rem !important; }
+
+      .float-brick { opacity: 0.22; scale: 0.85; }
       .board.cols-5 {
         grid-template-columns: repeat(4, 1fr);
         grid-template-rows: repeat(3, 1fr);
-      }
-      .board.cols-5 .tile:nth-child(9),
-      .board.cols-5 .tile:nth-child(10) {
-        /* keep 10 tiles; last row can span visually via auto placement */
       }
       .board { min-height: min(62vh, 520px); }
       .tile-front { font-size: clamp(2rem, 11vw, 3.4rem); }

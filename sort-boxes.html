@@ -7,6 +7,7 @@
   <title>Sort Boxes</title>
   <link rel="icon" href="astars-logo.png" type="image/png" />
   <style>
+    html { overflow-x: hidden; max-width: 100%; }
     :root {
       --bg: #f3efe6;
       --card: #fffcf7;
@@ -22,6 +23,8 @@
     }
     * { box-sizing: border-box; }
     body {
+      overflow-x: hidden;
+      max-width: 100%;
       margin: 0;
       min-height: 100vh;
       font-family: "Trebuchet MS", "Segoe UI", sans-serif;
@@ -36,6 +39,8 @@
       padding: 16px;
     }
     .app {
+      max-width: 100%;
+      overflow-x: clip;
       width: min(980px, 100%);
       min-height: min(920px, calc(100vh - 32px));
       background: linear-gradient(180deg, #fffef9 0%, var(--card) 40%, #faf6ee 100%);
@@ -246,7 +251,33 @@
     h2 { margin: 0; color: var(--accent); text-align: center; }
     .stars { font-size: 1.8rem; letter-spacing: 3px; text-align: center; }
 
-    @media (max-width: 640px) {
+    @media (max-width: 700px) {
+      /* phone: keep card + chrome inside the screen */
+      body { padding: 10px; }
+      .playfield { width: 100%; max-width: 100%; }
+      .app {
+        padding: 28px 12px 16px;
+        min-height: auto;
+        overflow-x: clip;
+        max-width: 100%;
+        border-width: 3px;
+      }
+      .app::before { left: 12px; right: 12px; }
+      .brick-rail { gap: 5px; max-width: 100%; }
+      .mini-brick { height: 14px; }
+      .mini-brick.w2 { width: 26px; }
+      .mini-brick.w3 { width: 36px; }
+      .mini-brick.w4 { width: 46px; }
+      header { gap: 10px; }
+      .header-tools { gap: 8px; max-width: 100%; flex-wrap: wrap; }
+      .home-btn, .sound-btn { height: 46px; }
+      .sound-btn { width: 46px; font-size: 1.25rem; }
+      .home-btn { padding: 0 10px; font-size: 0.85rem; }
+      .scoreboard {
+        min-width: 0 !important;
+        padding: 10px 12px 8px !important;
+      }
+      .scoreboard .value { font-size: 1.35rem !important; }
       .boxes { grid-template-columns: 1fr; }
       .box {
         min-height: 120px;
