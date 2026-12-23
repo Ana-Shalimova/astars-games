@@ -7,3 +7,11 @@ robots (1)/
 boxes_images_sorting/
 boxes_images_sorting (1)/
 sort-boxes/meta.json
+generated_images_graphics/
+blobs/*.jpg
+blobs/*.pdf
+blobs/Cute*.png
+blobs/blobs.png
+blobs/_new_extract/
+blobs/parts/friend-bird.png
+blobs/parts/_*.png

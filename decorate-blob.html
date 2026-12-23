@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="i18n.js" defer></script>
+  <title>Build your cute blob</title>
+  <link rel="icon" href="astars-logo.png" type="image/png" />
+  <style>
+    :root {
+      --bg: #f0ebe3;
+      --card: #fffdf9;
+      --ink: #3d3a34;
+      --muted: #7a7468;
+      --accent: #7a6aad;
+      --accent-soft: #ebe6f5;
+      --star: #d4a84b;
+      --shadow: 0 14px 40px rgba(61, 58, 52, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 20% 10%, #e8e0f4 0%, transparent 45%),
+        radial-gradient(ellipse at 80% 90%, #dfece6 0%, transparent 40%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .app {
+      width: min(960px, 100%);
+      background: linear-gradient(180deg, #fffef9, var(--card));
+      border-radius: 28px;
+      border: 4px solid #e4dccb;
+      box-shadow: var(--shadow);
+      padding: 28px 24px 22px;
+      display: grid;
+      gap: 16px;
+    }
+    .badge {
+      display: inline-block;
+      margin: 0 auto;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff3d6;
+      color: #8a6a20;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+      color: var(--accent);
+    }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-weight: 700; }
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .home-btn {
+      border: none;
+      border-radius: 14px;
+      height: 56px;
+      cursor: pointer;
+      background: linear-gradient(180deg, #efe8da, #e4dccb);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      padding: 0 18px;
+      text-decoration: none;
+      display: inline-grid;
+      place-items: center;
+      box-shadow: 0 5px 0 #c9bfab;
+    }
+    .home-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c9bfab; }
+    .part-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: 14px;
+      min-width: 88px;
+      text-align: center;
+    }
+    .part-pill .label { font-size: 0.72rem; color: var(--muted); }
+    .part-pill .value { font-size: 1.15rem; }
+    .progress {
+      height: 10px;
+      background: #efe8da;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #b9a8e0, var(--accent));
+      border-radius: inherit;
+      transition: width 0.35s ease;
+    }
+    .screen { display: none; }
+    .screen.active { display: grid; gap: 18px; }
+    .rule-card {
+      background: linear-gradient(180deg, #f7f3ea, #efe8da);
+      border-radius: 20px;
+      padding: 36px 24px;
+      text-align: center;
+    }
+    .rule-card .big { font-size: 2.4rem; margin-bottom: 10px; }
+    .rule-caption {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .play-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .stage {
+      background: linear-gradient(180deg, #f7f3ea, #efe8da);
+      border-radius: 20px;
+      min-height: 460px;
+      display: grid;
+      place-items: center;
+      padding: 88px 16px 28px;
+      overflow: visible;
+    }
+    .blob-stack {
+      position: relative;
+      width: min(280px, 78%);
+      filter: drop-shadow(0 12px 18px rgba(61, 58, 52, 0.16));
+      transition: transform 0.2s ease;
+      margin-top: 8px;
+    }
+    .blob-stack.pulse { animation: land 0.45s ease; }
+    @keyframes land {
+      0% { transform: scale(0.92) translateY(-8px); }
+      60% { transform: scale(1.04) translateY(2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .blob-stack img {
+      display: block;
+      pointer-events: none;
+      user-select: none;
+    }
+    .blob-stack img.body {
+      position: relative;
+      width: 100%;
+      height: auto;
+      z-index: 1;
+    }
+    .blob-stack img.eye-l,
+    .blob-stack img.eye-r {
+      position: absolute;
+      top: 20%;
+      width: 6%;
+      height: auto;
+      z-index: 3;
+    }
+    .blob-stack img.eye-l { left: 36%; }
+    .blob-stack img.eye-r { right: 36%; left: auto; }
+    .blob-stack img.mouth {
+      position: absolute;
+      left: 50%;
+      top: 34%;
+      width: 15%;
+      height: auto;
+      transform: translateX(-50%);
+      z-index: 4;
+    }
+    .blob-stack img.cheek-l,
+    .blob-stack img.cheek-r {
+      position: absolute;
+      top: 30%;
+      width: 11%;
+      height: auto;
+      z-index: 2;
+      opacity: 0.92;
+    }
+    .blob-stack img.cheek-l { left: 26%; }
+    .blob-stack img.cheek-r { right: 26%; left: auto; }
+    .blob-stack img.deco-bow {
+      position: absolute;
+      left: 52%;
+      top: 3%;
+      width: 20%;
+      z-index: 8;
+      transform: rotate(12deg);
+    }
+    .blob-stack img.deco-beanie {
+      position: absolute;
+      left: 50%;
+      /* brim rests on top of oval; face stays clear */
+      top: -48%;
+      width: 34%;
+      transform: translateX(-50%);
+      z-index: 7;
+    }
+    .blob-stack img.deco-headphones {
+      position: absolute;
+      left: 50%;
+      /* peak just above crown; squashed so cups stay by temples */
+      top: -12%;
+      width: 60%;
+      transform: translateX(-50%) scaleY(0.68);
+      transform-origin: top center;
+      z-index: 6;
+    }
+    .blob-stack img.deco-glasses {
+      position: absolute;
+      left: 50%;
+      top: 19%;
+      width: 28%;
+      transform: translateX(-50%);
+      z-index: 5;
+    }
+    .blob-stack img.deco-sunglasses {
+      position: absolute;
+      left: 50%;
+      top: 20%;
+      width: 32%;
+      transform: translateX(-50%);
+      z-index: 5;
+    }
+    .blob-stack img.deco-tie {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 11%;
+      transform: translateX(-50%);
+      z-index: 5;
+    }
+    .blob-stack img.deco-cap {
+      position: absolute;
+      left: 50%;
+      /* opening sits on the crown; brim points left */
+      top: -20%;
+      width: 36%;
+      z-index: 7;
+      transform: translateX(-50%) rotate(-6deg);
+    }
+    .blob-stack img.deco-chain {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      width: 36%;
+      transform: translateX(-50%);
+      z-index: 5;
+    }
+    .blob-stack img.deco-keychain {
+      position: absolute;
+      right: 2%;
+      top: 48%;
+      width: 24%;
+      z-index: 6;
+      transform: rotate(8deg);
+    }
+    .blob-stack.empty {
+      min-height: 200px;
+      width: min(280px, 78%);
+    }
+    .blob-stack.empty::after {
+      content: "✨";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-weight: 800;
+      text-align: center;
+      padding: 12px;
+    }
+    .chooser {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+    .step-title {
+      margin: 0;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .step-hint {
+      margin: -4px 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      min-height: 1.2em;
+    }
+    .choices {
+      display: grid;
+      gap: 10px;
+    }
+    .choices.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .choices.cols-4 { grid-template-columns: repeat(2, 1fr); }
+    .choices.cols-5 { grid-template-columns: repeat(3, 1fr); }
+    @media (min-width: 520px) {
+      .choices.cols-4 { grid-template-columns: repeat(4, 1fr); }
+      .choices.cols-5 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .choice {
+      appearance: none;
+      border: 3px solid #e4dccb;
+      border-radius: 16px;
+      background: #faf6ee;
+      padding: 8px;
+      cursor: pointer;
+      aspect-ratio: 1.15;
+      overflow: hidden;
+      transition: border-color 0.15s, transform 0.15s, background 0.15s;
+      position: relative;
+    }
+    .choice.none-choice {
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .choice img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+    .choice:hover { transform: translateY(-2px); border-color: #cfc4ae; }
+    .choice.on {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(122, 106, 173, 0.22);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    button.primary, button.ghost {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 26px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 0 #5f5088;
+    }
+    button.primary:active { transform: translateY(3px); box-shadow: 0 5px 0 #5f5088; }
+    button.primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: 0 8px 0 #5f5088;
+    }
+    button.ghost {
+      background: #fff;
+      color: var(--ink);
+      border: 3px solid #e4dccb;
+    }
+    .end-wrap { text-align: center; display: grid; gap: 10px; justify-items: center; }
+    .end-wrap h2 { margin: 0; color: var(--accent); font-size: 1.6rem; }
+    .end-wrap .meet { margin: 0; color: var(--muted); font-weight: 700; }
+    .end-blob {
+      width: min(300px, 80vw);
+      margin: 100px 0 6px;
+      overflow: visible;
+    }
+    .end-blob .blob-stack {
+      width: 100%;
+      margin-top: 0;
+    }
+    .end-blob.dancing .blob-stack {
+      animation: dance 0.7s ease-in-out infinite alternate;
+    }
+    @keyframes dance {
+      from { transform: rotate(-3deg) translateY(0); }
+      to { transform: rotate(3deg) translateY(-6px); }
+    }
+    @media (max-width: 820px) {
+      .play-grid { grid-template-columns: 1fr; }
+      .stage { min-height: 300px; }
+      header { justify-content: center; text-align: center; }
+      header > div:first-child { width: 100%; }
+      .header-tools { justify-content: center; width: 100%; }
+    }
+  </style>
+</head>
+<body data-i18n-title="game.blob.title">
+  <div class="app">
+    <header>
+      <div>
+        <h1 data-i18n="game.blob.title">Build your cute blob</h1>
+        <p class="subtitle" data-i18n="blob.sub">Body · eyes · mouth · cheeks · decorations</p>
+      </div>
+      <div class="header-tools">
+        <a class="home-btn" href="index.html" data-i18n="common.home">Home</a>
+        <div class="part-pill" id="partPill" hidden>
+          <div class="label" data-i18n="blob.step">Step</div>
+          <div class="value"><span id="partNum">1</span> / <span id="partTotal">5</span></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="progress" aria-hidden="true">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="startScreen" class="screen active">
+      <div class="rule-card">
+        <div class="big" aria-hidden="true">🟣 → 👀 → 😊 → 🌸</div>
+        <p class="rule-caption" data-i18n="blob.rule">Build your cute blob step by step!
+Then add cheeks & as many decorations as you like.</p>
+      </div>
+      <div class="actions">
+        <button class="primary" id="startBtn" type="button" data-i18n="common.go">Go!</button>
+      </div>
+    </div>
+
+    <div id="gameScreen" class="screen">
+      <div class="play-grid">
+        <div class="stage">
+          <div class="blob-stack empty" id="stack" aria-live="polite"></div>
+        </div>
+        <div class="chooser">
+          <h2 class="step-title" id="stepTitle">Choose a body</h2>
+          <p class="step-hint" id="stepHint"></p>
+          <div class="choices" id="choices"></div>
+          <div class="actions">
+            <button class="primary" id="nextBtn" type="button" disabled>Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="endScreen" class="screen">
+      <div class="end-wrap">
+        <h2 data-i18n="blob.ready">Your blob is ready!</h2>
+        <p class="meet" data-i18n="blob.meet">★★★ Meet your creation ★★★</p>
+        <div class="end-blob dancing" id="endBlob"></div>
+        <div class="actions">
+          <button class="primary" id="againBtn" type="button" data-i18n="blob.again">Build again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PART_DIR = "blobs/parts/";
+    function tt(key, vars) {
+      return window.AstarsI18n && AstarsI18n.t ? AstarsI18n.t(key, vars) : key;
+    }
+
+    const DECOS = [
+      { id: "deco-bow", file: "deco-bow.png", label: "Bow" },
+      { id: "deco-beanie", file: "deco-beanie.png", label: "Beanie" },
+      { id: "deco-cap", file: "deco-cap.png", label: "Cap" },
+      { id: "deco-headphones", file: "deco-headphones.png", label: "Headphones" },
+      { id: "deco-glasses", file: "deco-glasses.png", label: "Glasses" },
+      { id: "deco-sunglasses", file: "deco-sunglasses.png", label: "Sunglasses" },
+      { id: "deco-tie", file: "deco-tie.png", label: "Tie" },
+      { id: "deco-chain", file: "deco-chain.png", label: "Chain" },
+      { id: "deco-keychain", file: "deco-keychain.png", label: "Keychain" },
+    ];
+
+    function steps() {
+      return [
+        {
+          id: "body",
+          title: tt("blob.titleBody"),
+          hint: "",
+          nextLabel: tt("blob.nextEyes"),
+          cols: "cols-3",
+          mode: "single",
+          options: [
+            { id: "body-purple", file: "body-purple.png", label: "Purple" },
+            { id: "body-green", file: "body-green.png", label: "Green" },
+            { id: "body-blue", file: "body-blue.png", label: "Blue" },
+            { id: "body-orange", file: "body-orange.png", label: "Orange" },
+            { id: "body-red", file: "body-red.png", label: "Red" },
+            { id: "body-yellow", file: "body-yellow.png", label: "Yellow" },
+          ],
+        },
+        {
+          id: "eyes",
+          title: tt("blob.titleEyes"),
+          hint: "",
+          nextLabel: tt("blob.nextMouth"),
+          cols: "cols-4",
+          mode: "single",
+          options: [
+            { id: "eyes-1", file: "eyes-1.png", label: "Eyes 1" },
+            { id: "eyes-2", file: "eyes-2.png", label: "Eyes 2" },
+            { id: "eyes-3", file: "eyes-3.png", label: "Eyes 3" },
+            { id: "eyes-4", file: "eyes-4.png", label: "Eyes 4" },
+          ],
+        },
+        {
+          id: "mouth",
+          title: tt("blob.titleMouth"),
+          hint: "",
+          nextLabel: tt("blob.nextCheeks"),
+          cols: "cols-4",
+          mode: "single",
+          options: [
+            { id: "mouth-1", file: "mouth-1.png", label: "Mouth 1" },
+            { id: "mouth-2", file: "mouth-2.png", label: "Mouth 2" },
+            { id: "mouth-3", file: "mouth-3.png", label: "Mouth 3" },
+            { id: "mouth-4", file: "mouth-4.png", label: "Mouth 4" },
+          ],
+        },
+        {
+          id: "cheeks",
+          title: tt("blob.titleCheeks"),
+          hint: tt("blob.hintCheeks"),
+          nextLabel: tt("blob.nextDecos"),
+          cols: "cols-5",
+          mode: "single",
+          allowNone: true,
+          options: [
+            { id: "cheeks-1", file: "cheeks-1.png", label: "Blush" },
+            { id: "cheeks-2", file: "cheeks-2.png", label: "Hearts" },
+            { id: "cheeks-3", file: "cheeks-3.png", label: "Soft" },
+            { id: "cheeks-4", file: "cheeks-4.png", label: "Flowers" },
+          ],
+        },
+        {
+          id: "decos",
+          title: tt("blob.titleDecos"),
+          hint: tt("blob.hintDecos"),
+          nextLabel: tt("blob.done"),
+          cols: "cols-5",
+          mode: "multi",
+          options: DECOS,
+        },
+      ];
+    }
+
+    const state = {
+      step: 0,
+      picks: { body: null, eyes: null, mouth: null, cheeks: null },
+      decos: [],
+    };
+
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const endScreen = document.getElementById("endScreen");
+    const stack = document.getElementById("stack");
+    const endBlob = document.getElementById("endBlob");
+    const choicesEl = document.getElementById("choices");
+    const stepTitle = document.getElementById("stepTitle");
+    const stepHint = document.getElementById("stepHint");
+    const nextBtn = document.getElementById("nextBtn");
+    const partPill = document.getElementById("partPill");
+    const partNum = document.getElementById("partNum");
+    const partTotal = document.getElementById("partTotal");
+    const progressBar = document.getElementById("progressBar");
+
+    partTotal.textContent = String(steps().length);
+
+    function find(stepId, id) {
+      const step = steps().find((s) => s.id === stepId);
+      return step?.options.find((o) => o.id === id) || null;
+    }
+
+    function show(screen) {
+      [startScreen, gameScreen, endScreen].forEach((el) => el.classList.remove("active"));
+      screen.classList.add("active");
+      partPill.hidden = screen !== gameScreen;
+    }
+
+    function stackHtml(picks, decos) {
+      const body = picks.body ? find("body", picks.body) : null;
+      if (!body) return "";
+      const eyes = picks.eyes ? find("eyes", picks.eyes) : null;
+      const mouth = picks.mouth ? find("mouth", picks.mouth) : null;
+      const cheeks = picks.cheeks && picks.cheeks !== "none" ? find("cheeks", picks.cheeks) : null;
+      const eyeStem = eyes ? eyes.file.replace(/\.png$/, "") : null;
+      const cheekStem = cheeks ? cheeks.file.replace(/\.png$/, "") : null;
+
+      const decoImgs = (decos || [])
+        .map((id) => {
+          const d = DECOS.find((x) => x.id === id);
+          return d ? `<img class="${d.id}" alt="" src="${PART_DIR}${d.file}" />` : "";
+        })
+        .join("");
+
+      return [
+        `<img class="body" alt="" src="${PART_DIR}${body.file}" />`,
+        cheekStem
+          ? `<img class="cheek-l" alt="" src="${PART_DIR}${cheekStem}-L.png" /><img class="cheek-r" alt="" src="${PART_DIR}${cheekStem}-R.png" />`
+          : "",
+        eyeStem
+          ? `<img class="eye-l" alt="" src="${PART_DIR}${eyeStem}-L.png" /><img class="eye-r" alt="" src="${PART_DIR}${eyeStem}-R.png" />`
+          : "",
+        mouth ? `<img class="mouth" alt="" src="${PART_DIR}${mouth.file}" />` : "",
+        decoImgs,
+      ].join("");
+    }
+
+    function renderStack(pulse = false) {
+      const html = stackHtml(state.picks, state.decos);
+      stack.classList.toggle("empty", !html);
+      stack.innerHTML = html;
+      if (pulse && html) {
+        stack.classList.remove("pulse");
+        void stack.offsetWidth;
+        stack.classList.add("pulse");
+      }
+    }
+
+    function canAdvance(step) {
+      if (step.mode === "multi") return true;
+      if (step.allowNone) return state.picks[step.id] != null;
+      return Boolean(state.picks[step.id]);
+    }
+
+    function renderStep() {
+      const all = steps();
+      const step = all[state.step];
+      stepTitle.textContent = step.title;
+      stepHint.textContent = step.hint || "";
+      partNum.textContent = String(state.step + 1);
+      partTotal.textContent = String(all.length);
+      progressBar.style.width = `${(state.step / all.length) * 100}%`;
+      nextBtn.textContent = step.nextLabel;
+      nextBtn.disabled = !canAdvance(step);
+
+      choicesEl.className = `choices ${step.cols}`;
+      const noneLabel = tt("blob.none");
+      const noneBtn = step.allowNone
+        ? `<button type="button" class="choice none-choice ${state.picks[step.id] === "none" ? "on" : ""}" data-id="none" aria-label="${noneLabel}">${noneLabel}</button>`
+        : "";
+
+      const opts = step.options
+        .map((o) => {
+          const on =
+            step.mode === "multi"
+              ? state.decos.includes(o.id)
+              : state.picks[step.id] === o.id;
+          return `
+        <button type="button" class="choice ${on ? "on" : ""}" data-id="${o.id}" aria-label="${o.label}">
+          <img src="${PART_DIR}${o.file}" alt="" />
+        </button>`;
+        })
+        .join("");
+
+      choicesEl.innerHTML = noneBtn + opts;
+      renderStack();
+    }
+
+    function pick(id) {
+      const step = steps()[state.step];
+      if (step.mode === "multi") {
+        if (state.decos.includes(id)) {
+          state.decos = state.decos.filter((x) => x !== id);
+        } else {
+          state.decos = [...state.decos, id];
+        }
+      } else {
+        state.picks[step.id] = id;
+      }
+      nextBtn.disabled = !canAdvance(step);
+      renderStep();
+      renderStack(true);
+    }
+
+    function finish() {
+      progressBar.style.width = "100%";
+      endBlob.innerHTML = `<div class="blob-stack">${stackHtml(state.picks, state.decos)}</div>`;
+      show(endScreen);
+    }
+
+    function goNext() {
+      const all = steps();
+      const step = all[state.step];
+      if (!canAdvance(step)) return;
+
+      if (state.step >= all.length - 1) {
+        finish();
+        return;
+      }
+
+      state.step += 1;
+      renderStep();
+    }
+
+    function startGame() {
+      state.step = 0;
+      state.picks = { body: null, eyes: null, mouth: null, cheeks: null };
+      state.decos = [];
+      progressBar.style.width = "0%";
+      show(gameScreen);
+      renderStep();
+    }
+
+    choicesEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".choice");
+      if (!btn) return;
+      pick(btn.dataset.id);
+    });
+
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    document.getElementById("againBtn").addEventListener("click", startGame);
+    nextBtn.addEventListener("click", goNext);
+  </script>
+</body>
+</html>
